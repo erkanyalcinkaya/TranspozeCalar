@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transpoze Çalar</title>
+<style>
+:root{--bg:#0e1615;--panel:#16211f;--ink:#e4efec;--mute:#93a5a1;--line:#26332f;--acc:#3fd0c2;--loop:#ff8a63}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{padding:24px 16px 40px;max-width:640px;margin:0 auto}
+h1{font-size:34px;line-height:1.05;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 20px}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1 1 220px;font:16px system-ui;min-height:48px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+input:focus{outline:2px solid var(--acc)}
+button{font:600 16px system-ui;min-height:48px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+.pri{background:var(--acc);border-color:var(--acc);color:#062421}
+.err{color:var(--loop);font-size:14px;min-height:1.3em;margin:6px 0 0}
+h2{font-size:18px;margin:26px 0 6px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+li .t{flex:1;cursor:pointer}
+li b{display:block;overflow-wrap:anywhere}
+li span{color:var(--mute);font-size:14px}
+li button{min-height:44px;padding:0 12px;font-size:14px}
+.empty{color:var(--mute)}
+.tip{color:var(--mute);font-size:14px;margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Transpoze Çalar</h1>
+  <p class="sub">YouTube linkini yapıştır, video açılınca sağ alttaki ♪ düğmesinden perdeyi ve hızı değiştir.</p>
+  <form id="f">
+    <input id="u" type="url" inputmode="url" placeholder="YouTube linkini yapıştır" aria-label="YouTube linki">
+    <button class="pri" type="submit">Aç</button>
+  </form>
+  <p class="err" id="e"></p>
+  <button type="button" id="yt">YouTube'da ara</button>
+
+  <h2>Parçalarım</h2>
+  <ul id="l"></ul>
+  <p class="empty" id="em">Henüz parça yok. Bir videoda perde ya da hız ayarı yaptığında buraya kendiliğinden eklenir.</p>
+
+  <p class="tip">İpucu: YouTube uygulamasında bir videoda Paylaş'a basıp listeden Transpoze Çalar'ı seçersen video doğrudan burada açılır.</p>
+</main>
+<script>
+{
+const N=window.TpzNative;
+const get=k=>{try{return JSON.parse(N.get(k)||'null')}catch(e){return null}};
+const set=(k,v)=>N.set(k,JSON.stringify(v));
+const sg=v=>(v>0?'+':'')+v;
+const idOf=u=>{const m=String(u).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);return m?m[1]:null};
+const go=id=>{location.href='https://m.youtube.com/watch?v='+id};
+function render(){
+  const list=get('list')||[],L=document.getElementById('l');L.textContent='';
+  document.getElementById('em').hidden=list.length>0;
+  list.forEach(it=>{
+    const li=document.createElement('li'),t=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span'),d=document.createElement('button');
+    t.className='t';b.textContent=it.title||it.id;
+    s.textContent='Perde '+sg(it.semi||0)+(it.cent?' '+sg(it.cent)+' sent':'')+' · Hız %'+(it.spd||100);
+    t.append(b,s);t.onclick=()=>go(it.id);
+    d.type='button';d.textContent='Sil';d.onclick=()=>{set('list',(get('list')||[]).filter(x=>x.id!==it.id));N.set('v:'+it.id,'null');render()};
+    li.append(t,d);L.appendChild(li)});
+}
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();
+  const id=idOf(document.getElementById('u').value);
+  if(!id){document.getElementById('e').textContent='Bu bir YouTube video linki gibi görünmüyor.';return}
+  go(id)});
+document.getElementById('yt').onclick=()=>{location.href='https://m.youtube.com/'};
+render();
+}
+</script>
+</body>
+</html>
